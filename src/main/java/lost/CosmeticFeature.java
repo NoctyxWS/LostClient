@@ -20,7 +20,7 @@ public class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderState, Pl
 
     public CosmeticFeature(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> context) { super(context); }
 
-    private interface Shape { void draw(Pen p, float t, float speed, boolean flying, int color); }
+    public interface Shape { void draw(Pen p, float t, float speed, boolean flying, int color); }
 
     private static int shade(int c, float k) {
         int r = (int) Math.min(255, (c >> 16 & 255) * k), g = (int) Math.min(255, (c >> 8 & 255) * k), b = (int) Math.min(255, (c & 255) * k);
@@ -34,7 +34,7 @@ public class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderState, Pl
             (int)((a & 255) + ((b & 255) - (a & 255)) * t);
     }
 
-    private static final class Pen {
+    public static final class Pen {
         private final MatrixStack.Entry e;
         private final VertexConsumer v;
         private final int light;
@@ -215,7 +215,7 @@ public class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderState, Pl
                 if (i*i + j*j > 25) continue;
                 p.box(i, -9.8f, j, 1, 0.4f, 1, 0xFFC03020);
             }
-        });
+        }, t, speed, flying, col[HAT]);
 
         // HALO - anel flutuante com partículas orbitais e pulso
         if (on[HALO]) draw(m, q, light, (p, tt, sp, fl, c) -> {
@@ -242,7 +242,7 @@ public class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderState, Pl
                 float x = (float) Math.cos(a) * 7f, z = (float) Math.sin(a) * 7f;
                 p.sphere(x, y + 1f, z, 0.6f, GLOW, 4, 6);
             }
-        });
+        }, t, speed, flying, col[HALO]);
 
         // MASK - máscara 3D com olheiras, nariz, tiras
         if (on[MASK]) draw(m, q, light, (p, tt, sp, fl, c) -> {
@@ -272,7 +272,7 @@ public class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderState, Pl
             }
             // tira superior
             for (int x = -4; x < 4; x++) p.box(x, -9, -4f, 1, 0.5f, 2, 0xFF8B2020);
-        });
+        }, t, speed, flying, col[MASK]);
 
         // BAND - bandana com nó e pontas com física de tecido
         if (on[BAND]) draw(m, q, light, (p, tt, sp, fl, c) -> {
@@ -297,7 +297,7 @@ public class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderState, Pl
             p.box(-4, -8.5f, -5f, 3, 1.5f, 0.4f, 0xFFB8BEC4);
             p.box(-3, -8f, -5.3f, 1, 0.5f, 0.2f, 0xFF5A6068); p.box(-2, -8f, -5.3f, 1, 0.5f, 0.2f, 0xFF5A6068);
             p.box(-1, -8f, -5.3f, 1, 0.5f, 0.2f, 0xFF5A6068);
-        });
+        }, t, speed, flying, col[BAND]);
 
         // EARS - orelhas pontudas (elfo) com movimento sutil
         if (on[EARS]) draw(m, q, light, (p, tt, sp, fl, c) -> {
@@ -315,7 +315,7 @@ public class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderState, Pl
                 // interior da orelha
                 for (int y = 1; y < 4; y++) p.box(sx - 0.5f, -12 + y + twitch, -1.5f, 1, 1, 1, inner);
             }
-        });
+        }, t, speed, flying, col[EARS]);
 
         // CROWN - coroa real com pontas, gemas e faixa
         if (on[CROWN]) draw(m, q, light, (p, tt, sp, fl, c) -> {
@@ -344,7 +344,7 @@ public class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderState, Pl
             p.box(-1, -9, -5.5f, 2, 3, 0.5f, gemRed);
             p.box(-4, -9.5f, -5.2f, 1, 1, 0.3f, gemBlue);
             p.box(3, -9.5f, -5.2f, 1, 1, 0.3f, gemBlue);
-        });
+        }, t, speed, flying, col[CROWN]);
 
         m.pop();
 
@@ -396,7 +396,7 @@ public class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderState, Pl
                 p.box(-1.5f, -6f, 1.5f, 1, 2, 0.5f, 0xFF2A2018);
                 // kojiri (ponta da bainha)
                 p.sphere(0, -2, 1.5f, 0.8f, 0xFFD4A72C, 5, 8);
-            });
+            }, t, speed, flying, col[KATANA]);
             m.pop();
         }
 
@@ -408,9 +408,12 @@ public class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderState, Pl
             float spread = flying ? 1f : 0.6f + 0.4f * (float) Math.sin(t * 0.5f);
 
             for (int side = -1; side <= 1; side += 2) {
+                final float fFlap = flap;
+                final float fBend = bend;
+                final int s = side;
                 m.push();
-                m.translate(side * 0.8f, 1.5f, 2.5f);
-                m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-side * flap * spread));
+                m.translate(s * 0.8f, 1.5f, 2.5f);
+                m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-s * flap * spread));
                 m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-15));
 
                 draw(m, q, light, (p, tt, sp, fl, c) -> {
@@ -421,7 +424,7 @@ public class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderState, Pl
                     p.cylinder(0, 0, 0, 0.4f, 8, bone, 6);
                     // osso secundário (rádio/ulna) - desenhado com offset
                     for (int i = 0; i < 7; i++) {
-                        float angle = -side * bend * 0.5f * i / 7f;
+                        float angle = -s * fBend * 0.5f * i / 7f;
                         float x = (float) Math.sin(angle) * 0.3f;
                         float z = (float) (1 - Math.cos(angle)) * 0.3f;
                         float y = -8 - i;
@@ -430,7 +433,7 @@ public class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderState, Pl
                     }
                     // osso terciário (mão/asas)
                     for (int i = 0; i < 5; i++) {
-                        float angle = -side * bend * i / 5f;
+                        float angle = -s * fBend * i / 5f;
                         float x = (float) Math.sin(angle) * 0.25f;
                         float z = (float) (1 - Math.cos(angle)) * 0.25f;
                         float y = -15 - i;
@@ -440,8 +443,9 @@ public class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderState, Pl
 
                     // penas primárias (longas, na ponta)
                     for (int i = 0; i < 10; i++) {
-                        float angle = -side * (i * 8f + 10f);
-                        float length = 14 - i * 0.8f;
+                        final float idx1 = i;
+                        float angle = -s * (idx1 * 8f + 10f);
+                        float length = 14 - idx1 * 0.8f;
                         float baseAngle = angle;
                         for (int seg = 0; seg < (int)length; seg++) {
                             float w = 0.8f - seg * 0.04f;
@@ -458,9 +462,10 @@ public class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderState, Pl
 
                     // penas secundárias (mais curtas, alongam o braço)
                     for (int i = 0; i < 12; i++) {
-                        float angle = -side * (i * 6f + 5f);
-                        float length = 8 - i * 0.4f;
-                        float baseY = -4 - i * 0.3f;
+                        final float idx2 = i;
+                        float angle = -s * (idx2 * 6f + 5f);
+                        float length = 8 - idx2 * 0.4f;
+                        float baseY = -4 - idx2 * 0.3f;
                         for (int seg = 0; seg < (int)length; seg++) {
                             float w = 0.6f - seg * 0.03f;
                             int cc = mix(featherBase, featherTip, seg / length);
@@ -474,12 +479,14 @@ public class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderState, Pl
                     // coberteiras (penas pequenas na base)
                     for (int row = 0; row < 3; row++) {
                         for (int i = 0; i < 8; i++) {
-                            float angle = -side * (i * 10f);
-                            float len = 4 - row;
-                            float baseY = -2 - row * 1.5f;
+                            final float idx3 = i;
+                            final int r = row;
+                            float angle = -s * (idx3 * 10f);
+                            float len = 4 - r;
+                            float baseY = -2 - r * 1.5f;
                             for (int seg = 0; seg < len; seg++) {
                                 float w = 0.5f;
-                                int cc = shade(featherBase, 0.8f + row * 0.1f);
+                                int cc = shade(featherBase, 0.8f + r * 0.1f);
                                 float ca = (float) Math.cos(angle), sa = (float) Math.sin(angle);
                                 float px = ca * (-seg - 8) * 0.1f;
                                 float pz = sa * (-seg - 8) * 0.1f;
@@ -487,7 +494,7 @@ public class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderState, Pl
                             }
                         }
                     }
-                });
+                }, t, speed, flying, col[WINGS]);
                 m.pop();
             }
         }
@@ -535,7 +542,7 @@ public class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderState, Pl
             // pulso central
             float pulse = 1f + 0.4f * (float) Math.sin(tt * 2);
             p.sphere(0, 2, 0, 1.5f * pulse, mix(c, GLOW, 0.7f), 4, 6);
-        });
+        }, t, speed, flying, col[AURA]);
 
         m.pop();
     }
