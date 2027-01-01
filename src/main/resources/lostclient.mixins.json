@@ -1,0 +1,3 @@
+{"required":true,"package":"lost.mixin","compatibilityLevel":"JAVA_21",
+"client":["GameRendererMixin","OverlayMixin","TimeMixin","MouseMixin","OptionAccessor","HeldItemMixin","CameraMixin","LookMixin","InputMixin","ParticleMixin","OutlineMixin","ShulkerMixin","XrayMixin","SodiumXrayMixin","ClientAccessor","MerchantAccessor","CapeMixin","EmoteMixin"],
+"injectors":{"defaultRequire":1}}
